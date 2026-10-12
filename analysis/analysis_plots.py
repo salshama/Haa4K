@@ -8,19 +8,15 @@ intLumi			= 10.8e6 #pb^-1
 ###If scaleSig or scaleBack is not defined, plots will be normalized to 1
 # scaleSig		= 0.
 # scaleBack		= 0.
-FLAVOUR = "mumu"  # change to "mumu" for the second run
-if FLAVOUR == "ee":
-    ana_tex = r"e^{+}e^{-} #rightarrow ZH, Z #rightarrow e^{+}e^{-}, H #rightarrow aa"
-    outdir = ("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/all_samples_mgp8sig_norwt_082026/ee/")
-else:
-    ana_tex = r"e^{+}e^{-} #rightarrow ZH, Z #rightarrow #mu^{+}#mu^{-}, H #rightarrow aa"
-    outdir = ("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/all_samples_mgp8sig_norwt_082026/mumu/")
+ana_tex = r"e^{+}e^{-} #rightarrow ZH, Z #rightarrow l^{+}l^{-} (l=e,#mu), H #rightarrow aa"
+outdir = ("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/all_samples_mgp8sig_norwt_082026/ee_mumu/")
+
 delphesVersion	= '3.4.2'
 energy			= 240
 collider 		= 'FCC-ee'
 inputDir 		= '/ceph/salshamaily/haa4K_FCCee/analysis/final_output/all_samples_mgp8sig_norwt_082026/'
 outputdir		= outdir
-formats			= ['png','pdf']
+formats			= ['pdf']
 yaxis			= ['log']
 stacksig		= ['nostack']
 stackbkg		= ['stack']
@@ -29,242 +25,269 @@ legendCoord		= [0.68,0.55,0.96,0.88]
 splitLeg		= True
 
 variables = [
+				# MC k+
+				"n_GenKplus",
+				"GenKplus_e",
+				"GenKplus_mass",
+				"GenKplus_pt",
+				"GenKplus_p",
+				"GenKplus_px",
+				"GenKplus_py",
+				"GenKplus_pz",
+				"GenKplus_eta",
+				"GenKplus_theta",
+				"GenKplus_phi",
+				"GenKplus_charge",
+				"GenKplus_vertex_x",
+				"GenKplus_vertex_y",
+				"GenKplus_vertex_z",
+				"GenIP_Lxyz",
 
-	# MC k+
-	"n_GenKplus",
-	"GenKplus_e",
-	"GenKplus_mass",
-	"GenKplus_pt",
-	"GenKplus_p",
-	"GenKplus_px",
-	"GenKplus_py",
-	"GenKplus_pz",
-	"GenKplus_eta",
-	"GenKplus_theta",
-	"GenKplus_phi",
-	"GenKplus_charge",
+				# MC gamma
+				"n_FSGenPhoton",
+				"FSGenPhoton_e",
+				"FSGenPhoton_p",
+				"FSGenPhoton_pt",
+				"FSGenPhoton_px",
+				"FSGenPhoton_py",
+				"FSGenPhoton_pz",
+				"FSGenPhoton_eta",
+				"FSGenPhoton_phi",
+				"FSGenPhoton_theta",
 
-	# MC gamma
-	"n_FSGenPhoton",
-	"FSGenPhoton_e",
-	"FSGenPhoton_pt",
-	"FSGenPhoton_p",
-	"FSGenPhoton_px",
-	"FSGenPhoton_py",
-	"FSGenPhoton_pz",
-	"FSGenPhoton_eta",
-	"FSGenPhoton_theta",
-	"FSGenPhoton_phi",
+				# MC e-
+				"n_FSGenElectron",
+				"FSGenElectron_e",
+				"FSGenElectron_mass",
+				"FSGenElectron_p",
+				"FSGenElectron_pt",
+				"FSGenElectron_px",
+				"FSGenElectron_py",
+				"FSGenElectron_pz",
+				"FSGenElectron_eta",
+				"FSGenElectron_phi",
+				"FSGenElectron_theta",
+				"FSGenElectron_charge",
 
-	# MC e-
-	"n_FSGenElectron",
-	"FSGenElectron_e",
-	"FSGenElectron_mass",
-	"FSGenElectron_pt",
-	"FSGenElectron_p",
-	"FSGenElectron_px",
-	"FSGenElectron_py",
-	"FSGenElectron_pz",
-	"FSGenElectron_eta",
-	"FSGenElectron_theta",
-	"FSGenElectron_phi",
-	"FSGenElectron_charge",
+				# MC mu
+				"n_FSGenMuon",
+				"FSGenMuon_e",
+				"FSGenMuon_mass",
+				"FSGenMuon_p",
+				"FSGenMuon_pt",
+				"FSGenMuon_px",
+				"FSGenMuon_py",
+				"FSGenMuon_pz",
+				"FSGenMuon_eta",
+				"FSGenMuon_phi",
+				"FSGenMuon_theta",
+				"FSGenMuon_charge",
 
-	# MC mu
-	"n_FSGenMuon",
-	"FSGenMuon_e",
-	"FSGenMuon_mass",
-	"FSGenMuon_pt",
-	"FSGenMuon_p",
-	"FSGenMuon_px",
-	"FSGenMuon_py",
-	"FSGenMuon_pz",
-	"FSGenMuon_eta",
-	"FSGenMuon_theta",
-	"FSGenMuon_phi",
-	"FSGenMuon_charge",
+				# MC ALP
+				"Gen_alp0_m",
+				"Gen_alp0_pt",
+				"Gen_alp1_m",
+				"Gen_alp1_pt",
+				"GenAlp0_vertex_x",
+				"GenAlp0_vertex_y",
+				"GenAlp0_vertex_z",
+				"GenAlp1_vertex_x",
+				"GenAlp1_vertex_y",
+				"GenAlp1_vertex_z",
+				"GenAlp0_Lxyz",
+				"GenAlp1_Lxyz",
 
-	# RECO k+
-	"n_RecoKplus",
-	"RecoKplus_e",
-	"RecoKplus_mass",
-	"RecoKplus_p",
-	"RecoKplus_pt",
-	"RecoKplus_px",
-	"RecoKplus_py",
-	"RecoKplus_pz",
-	"RecoKplus_charge",
-	"RecoKplus_eta",
-	"RecoKplus_phi",
-	"RecoKplus_theta",
+				# RECO k+
+				"n_RecoKplus",
+				"RecoKplus_e",
+				"RecoKplus_mass",
+				"RecoKplus_p",
+				"RecoKplus_pt",
+				"RecoKplus_px",
+				"RecoKplus_py",
+				"RecoKplus_pz",
+				"RecoKplus_eta",
+				"RecoKplus_theta",
+				"RecoKplus_phi",
+				"RecoKplus_charge",
 
-	# RECO gamma
-	"n_RecoPhotons",
-	"RecoPhoton_e",
-	"RecoPhoton_p",
-	"RecoPhoton_pt",
-	"RecoPhoton_px",
-	"RecoPhoton_py",
-	"RecoPhoton_pz",
+				# RECO gamma
+				"n_RecoPhotons",
+				"RecoPhoton_e",
+				"RecoPhoton_p",
+				"RecoPhoton_pt",
+				"RecoPhoton_px",
+				"RecoPhoton_py",
+				"RecoPhoton_pz",
 
-	# RECO e-
-	"n_RecoElectrons",
-	"RecoElectron_e",
-	"RecoElectron_mass",
-	"RecoElectron_p",
-	"RecoElectron_pt",
-	"RecoElectron_px",
-	"RecoElectron_py",
-	"RecoElectron_pz",
-	"RecoElectron_charge",
+				# RECO e-
+				"n_RecoElectrons",
+				"RecoElectron_e",
+				"RecoElectron_mass",
+				"RecoElectron_p",
+				"RecoElectron_pt",
+				"RecoElectron_px",
+				"RecoElectron_py",
+				"RecoElectron_pz",
+				"RecoElectron_charge",
 
-	# RECO mu
-	"n_RecoMuons",
-	"RecoMuon_e",
-	"RecoMuon_mass",
-	"RecoMuon_p",
-	"RecoMuon_pt",
-	"RecoMuon_px",
-	"RecoMuon_py",
-	"RecoMuon_pz",
-	"RecoMuon_charge",
-	
-	# RECO lepton
-	"n_RecoLeptons",
-	"RecoLepton_e",
-	"RecoLepton_mass",
-	"RecoLepton_p",
-	"RecoLepton_pt",
-	"RecoLepton_px",
-	"RecoLepton_py",
-	"RecoLepton_pz",
-	"RecoLepton_charge",
-	"RecoLepton_eta",
-	"RecoLepton_phi",
-	"RecoLepton_theta",
+				# RECO mu
+				"n_RecoMuons",
+				"RecoMuon_e",
+				"RecoMuon_mass",
+				"RecoMuon_p",
+				"RecoMuon_pt",
+				"RecoMuon_px",
+				"RecoMuon_py",
+				"RecoMuon_pz",
+				"RecoMuon_charge",
 
-	# RECO H
-	"RecoHiggs_e",
-	"RecoHiggs_mass",
-	"RecoHiggs_p",
-	"RecoHiggs_pt",
-	"RecoHiggs_px",
-	"RecoHiggs_py",
-	"RecoHiggs_pz",
-	"RecoHiggs_eta",
-	"RecoHiggs_phi",
- 	"RecoHiggs_theta",
+				# RECO lepton
+				"n_RecoLeptons",
+				"RecoLepton_e",
+				"RecoLepton_mass",
+				"RecoLepton_p",
+				"RecoLepton_pt",
+				"RecoLepton_px",
+				"RecoLepton_py",
+				"RecoLepton_pz",
+				"RecoLepton_charge",
+				"RecoLepton_eta",
+				"RecoLepton_theta",
+				"RecoLepton_phi",
 
-	# RECO IND k+
-	"Kplus_0_m",
-	"Kplus_0_e",
-	"Kplus_0_p",
-	"Kplus_0_pt",
-	"Kplus_0_px",
-	"Kplus_0_py",
-	"Kplus_0_pz",
-	"Kplus_0_eta",
-	"Kplus_0_phi",
+				# RECO H
+				"RecoHiggs_mass",
+				"RecoHiggs_e",
+				"RecoHiggs_p",
+				"RecoHiggs_pt",
+				"RecoHiggs_px",
+				"RecoHiggs_py",
+				"RecoHiggs_pz",
+				"RecoHiggs_eta",
+				"RecoHiggs_phi",
+				"RecoHiggs_theta",
 
-	"Kplus_1_m",
-	"Kplus_1_e",
-	"Kplus_1_p",
-	"Kplus_1_pt",
-	"Kplus_1_px",
-	"Kplus_1_py",
-	"Kplus_1_pz",
-	"Kplus_1_eta",
-	"Kplus_1_phi",
+				# RECO IND k+
+				"Kplus_0_m",
+				"Kplus_0_e",
+				"Kplus_0_p",
+				"Kplus_0_pt",
+				"Kplus_0_px",
+				"Kplus_0_py",
+				"Kplus_0_pz",
+				"Kplus_0_eta",
+				"Kplus_0_phi",
+				"Kplus_1_m",
+				"Kplus_1_e",
+				"Kplus_1_p",
+				"Kplus_1_pt",
+				"Kplus_1_px",
+				"Kplus_1_py",
+				"Kplus_1_pz",
+				"Kplus_1_eta",
+				"Kplus_1_phi",
+				"Kplus_2_m",
+				"Kplus_2_e",
+				"Kplus_2_p",
+				"Kplus_2_pt",
+				"Kplus_2_px",
+				"Kplus_2_py",
+				"Kplus_2_pz",
+				"Kplus_2_eta",
+				"Kplus_2_phi",
+				"Kplus_3_m",
+				"Kplus_3_e",
+				"Kplus_3_p",
+				"Kplus_3_pt",
+				"Kplus_3_px",
+				"Kplus_3_py",
+				"Kplus_3_pz",
+				"Kplus_3_eta",
+				"Kplus_3_phi",
 
-	"Kplus_2_m",
-	"Kplus_2_e",
-	"Kplus_2_p",
-	"Kplus_2_pt",
-	"Kplus_2_px",
-	"Kplus_2_py",
-	"Kplus_2_pz",
-	"Kplus_2_eta",
-	"Kplus_2_phi",
+				# RECO Z
+				"RecoZ_e",
+				"RecoZ_mass",
+				"RecoZ_p",
+				"RecoZ_pt",
+				"RecoZ_px",
+				"RecoZ_py",
+				"RecoZ_pz",
+				"RecoZ_eta",
+				"RecoZ_phi",
+				"RecoZ_theta",
 
-	"Kplus_3_m",
-	"Kplus_3_e",
-	"Kplus_3_p",
-	"Kplus_3_pt",
-	"Kplus_3_px",
-	"Kplus_3_py",
-	"Kplus_3_pz",
-	"Kplus_3_eta",
-	"Kplus_3_phi",
+				# RECO IND leptons
+				"Lepton_0_m",
+				"Lepton_0_e",
+				"Lepton_0_p",
+				"Lepton_0_pt",
+				"Lepton_0_px",
+				"Lepton_0_py",
+				"Lepton_0_pz",
+				"Lepton_0_eta",
+				"Lepton_0_phi",
+				"Lepton_1_m",
+				"Lepton_1_e",
+				"Lepton_1_p",
+				"Lepton_1_pt",
+				"Lepton_1_px",
+				"Lepton_1_py",
+				"Lepton_1_pz",
+				"Lepton_1_eta",
+				"Lepton_1_phi",
 
-	# RECO Z
-	"RecoZ_e",
-	"RecoZ_mass",
-	"RecoZ_p",
-	"RecoZ_pt",
-	"RecoZ_px",
-	"RecoZ_py",
-	"RecoZ_pz",
-	"RecoZ_eta",
-	"RecoZ_phi",
- 	"RecoZ_theta",
+				# RECO IND alp
+				"alp_0_m",
+				"alp_0_e",
+				"alp_0_p",
+				"alp_0_pt",
+				"alp_0_px",
+				"alp_0_py",
+				"alp_0_pz",
+				"alp_0_eta",
+				"alp_0_phi",
+				"alp_0_theta",
+				"alp_1_m",
+				"alp_1_e",
+				"alp_1_p",
+				"alp_1_pt",
+				"alp_1_px",
+				"alp_1_py",
+				"alp_1_pz",
+				"alp_1_eta",
+				"alp_1_phi",
+				"dm_12",
+				"dm_13",
+				"dm_14",
+				"mass_diff_min",
 
-	# RECO IND lepton
-	"Lepton_0_m",
-	"Lepton_0_e",
-	"Lepton_0_p",
-	"Lepton_0_pt",
-	"Lepton_0_px",
-	"Lepton_0_py",
-	"Lepton_0_pz",
-	"Lepton_0_eta",
-	"Lepton_0_phi",
+				# RECO EMISS
+				"RecoEmiss_e",
+				"RecoEmiss_mass",
+				"RecoEmiss_p",
+				"RecoEmiss_pt",
+				"RecoEmiss_px",
+				"RecoEmiss_py",
+				"RecoEmiss_pz",
 
-	"Lepton_1_m",
-	"Lepton_1_e",
-	"Lepton_1_p",
-	"Lepton_1_pt",
-	"Lepton_1_px",
-	"Lepton_1_py",
-	"Lepton_1_pz",
-	"Lepton_1_eta",
-	"Lepton_1_phi",
-
-	# RECO IND alp
-	"alp_0_m",
-	"alp_0_e",
-	"alp_0_p",
-	"alp_0_pt",
-	"alp_0_px",
-	"alp_0_py",
-	"alp_0_pz",
-	"alp_0_eta",
-	"alp_0_phi",
-	"alp_0_theta",
-
-	"alp_1_m",
-	"alp_1_e",
-	"alp_1_p",
-	"alp_1_pt",
-	"alp_1_px",
-	"alp_1_py",
-	"alp_1_pz",
-	"alp_1_eta",
-	"alp_1_phi",
-	
-	"dm_12",
-	"dm_13",
-	"dm_14",
-	"mass_diff_min",
-
-	"RecoEmiss_e",
-	"RecoEmiss_mass",
-	"RecoEmiss_p",
-	"RecoEmiss_pt",
-	"RecoEmiss_px",
-	"RecoEmiss_py",
-	"RecoEmiss_pz",
-
-	"RecoIP_Lxyz",
+				# RECO VERTEX
+				"RecoLeptonIP_px",
+				"RecoLeptonIP_py",
+				"RecoLeptonIP_pz",
+				"RecoKplusIP_px",
+				"RecoKplusIP_py",
+				"RecoKplusIP_pz",
+				"RecoAlp0Vertex_x",
+				"RecoAlp0Vertex_y",
+				"RecoAlp0Vertex_z",
+				"RecoAlp1Vertex_x",
+				"RecoAlp1Vertex_y",
+				"RecoAlp1Vertex_z",
+				"RecoIP_Lxyz",
+				"RecoAlp0_Lxyz",
+				"RecoAlp1_Lxyz",
 ]
 
 selections = {}
@@ -305,39 +328,24 @@ SIGNAL_POINTS = [
     ("30p0", "10mm"),
 ]
 
-FLAVOUR_CFG = {
-    "ee": {
-        "proc": "mgp8_ee_eeH_HAlpAlp_m{m}_ecm240_ctau{c}",
-        "leg":  r"e^{{+}}e^{{-}}#rightarrow e^{{+}}e^{{-}}H, m_{{a}}={mass} GeV, c#tau={c}",
-    },
-    "mumu": {
-        "proc": "mgp8_ee_mumuH_HAlpAlp_m{m}_ecm240_ctau{c}",
-        "leg":  r"e^{{+}}e^{{-}}#rightarrow #mu^{{+}}#mu^{{-}}H, m_{{a}}={mass} GeV, c#tau={c}",},}
-
-cfg = FLAVOUR_CFG[FLAVOUR]
-
 colors = {}
 legend = {}
 plots = {}
 
 plots['HAlpAlp'] = {'signal': {}, 'backgrounds': {}}
 
+# combining Z decay channel for every (ma, ctau) point
 for i, (m, c) in enumerate(SIGNAL_POINTS):
-    key = f"{FLAVOUR}_HAlpAlp_m{m}_ctau{c}"
-    proc = cfg["proc"].format(m=m, c=c)
-    plots["HAlpAlp"]["signal"][key] = [proc]
+    key = f"llH_HAlpAlp_m{m}_ctau{c}"
+    proc_ee   = f"mgp8_ee_eeH_HAlpAlp_m{m}_ecm240_ctau{c}"
+    proc_mumu = f"mgp8_ee_mumuH_HAlpAlp_m{m}_ecm240_ctau{c}"
+    plots['HAlpAlp']['signal'][key] = [proc_ee, proc_mumu]
     color_name = SIGNAL_COLOR_ORDER[i % len(SIGNAL_COLOR_ORDER)]
     colors[key] = ROOT.TColor.GetColor(SIGNAL_COLOR_HEX[color_name])
-    legend[key] = cfg["leg"].format(mass=m.replace("p", "."), c=c)
-
-# for i, (m, c) in enumerate(SIGNAL_POINTS):
-#     key = f"ee_llH_HAlpAlp_m{m}_ctau{c}"
-#     proc_ee   = f"mgp8_ee_eeH_HAlpAlp_m{m}_ecm240_ctau{c}"
-#     proc_mumu = f"mgp8_ee_mumuH_HAlpAlp_m{m}_ecm240_ctau{c}"
-#     plots['HAlpAlp']['signal'][key] = [proc_ee, proc_mumu]
-#     color_name = SIGNAL_COLOR_ORDER[i % len(SIGNAL_COLOR_ORDER)]
-#     colors[key] = ROOT.TColor.GetColor(SIGNAL_COLOR_HEX[color_name])
-#     legend[key] = f"e^{{+}}e^{{-}}#rightarrow l^{{+}}l^{{-}}H, m_{{a}}={m.replace('p','.')} GeV, c#tau={c}"
+    legend[key] = (
+        r"e^{{+}}e^{{-}}#rightarrow l^{{+}}l^{{-}}H, m_{{a}}={mass} GeV, c#tau={c}"
+        .format(mass=m.replace("p", "."), c=c)
+    )
 
 ##############
 # BACKGROUND #
@@ -386,7 +394,7 @@ bkg_legend_labels = {
     "eeZ":      "e#gamma/#gamma e #rightarrow eZ",
     "gaga":     "#gamma#gamma #rightarrow f#bar{f}",
     "nuenueZ":  "e^{+}e^{-} #rightarrow #nu_{e}#bar{#nu}_{e}Z",
-    "ZH_other": "Other",
+    "ZH_other": "Rare",
 }
 
 plots['HAlpAlp']['backgrounds'] = bkg_groups

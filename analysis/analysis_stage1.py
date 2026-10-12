@@ -3,18 +3,6 @@ import ROOT
 # Mandatory: list of processes
 
 processList = {
-	"mgp8_ee_eeH_HAlpAlp_m0p05_ecm240_ctau1mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p05_ecm240_ctau10mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p05_ecm240_ctau1m": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p05_ecm240_ctau2m": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p1_ecm240_ctau1mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p1_ecm240_ctau10mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p1_ecm240_ctau1m": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p1_ecm240_ctau2m": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p5_ecm240_ctau1mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p5_ecm240_ctau10mm": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p5_ecm240_ctau1m": {},
-	"mgp8_ee_eeH_HAlpAlp_m0p5_ecm240_ctau2m": {},
 	"mgp8_ee_eeH_HAlpAlp_m1p0_ecm240_ctau1mm": {},
 	"mgp8_ee_eeH_HAlpAlp_m1p0_ecm240_ctau10mm": {},
 	"mgp8_ee_eeH_HAlpAlp_m1p0_ecm240_ctau1m": {},
@@ -52,18 +40,6 @@ processList = {
 	"mgp8_ee_eeH_HAlpAlp_m60p0_ecm240_ctau1m": {},
 	"mgp8_ee_eeH_HAlpAlp_m60p0_ecm240_ctau2m": {},
 	
-	"mgp8_ee_mumuH_HAlpAlp_m0p05_ecm240_ctau1mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p05_ecm240_ctau10mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p05_ecm240_ctau1m": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p05_ecm240_ctau2m": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p1_ecm240_ctau1mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p1_ecm240_ctau10mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p1_ecm240_ctau1m": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p1_ecm240_ctau2m": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p5_ecm240_ctau1mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p5_ecm240_ctau10mm": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p5_ecm240_ctau1m": {},
-	"mgp8_ee_mumuH_HAlpAlp_m0p5_ecm240_ctau2m": {},
 	"mgp8_ee_mumuH_HAlpAlp_m1p0_ecm240_ctau1mm": {},
 	"mgp8_ee_mumuH_HAlpAlp_m1p0_ecm240_ctau10mm": {},
 	"mgp8_ee_mumuH_HAlpAlp_m1p0_ecm240_ctau1m": {},
@@ -309,6 +285,54 @@ class RDFanalysis():
 	   	.Define("GenKplus_tlv",			"FCCAnalyses::ZHfunctions::build_p4(GenKplus_px, GenKplus_py, GenKplus_pz, GenKplus_e)")
 	   	.Define("GenKplus_tlv_mass",	"FCCAnalyses::ZHfunctions::get_mass_tlv(GenKplus_tlv)")
 	   	.Define("GenKplus_MassCut",		"GenKplus_tlv[GenKplus_tlv_mass>0.2 && GenKplus_tlv_mass<0.7]")
+	   	
+	   	# GEN PRIMARY VERTEX
+	   	.Define("GenKplus_vertex_x",	"if (n_GenKplus>0) return FCCAnalyses::MCParticle::get_vertex_x(GenKplus); else return FCCAnalyses::MCParticle::get_genStatus(GenKplus);")
+	   	.Define("GenKplus_vertex_y",	"if (n_GenKplus>0) return FCCAnalyses::MCParticle::get_vertex_y(GenKplus); else return FCCAnalyses::MCParticle::get_genStatus(GenKplus);")
+        .Define("GenKplus_vertex_z",	"if (n_GenKplus>0) return FCCAnalyses::MCParticle::get_vertex_z(GenKplus); else return FCCAnalyses::MCParticle::get_genStatus(GenKplus);")
+        .Define("GenKplusIP_p4",		"TLorentzVector(GenKplus_vertex_x.at(0), GenKplus_vertex_y.at(0), GenKplus_vertex_z.at(0), 0.)")
+		
+		.Define("GenLeptonIP_p4",		"n_FSGenElectron>0 ? TLorentzVector(FSGenElectron_vertex_x.at(0), FSGenElectron_vertex_y.at(0), FSGenElectron_vertex_z.at(0), 0.) : TLorentzVector(FSGenMuon_vertex_x.at(0), FSGenMuon_vertex_y.at(0), FSGenMuon_vertex_z.at(0), 0.)")
+		.Define("GenIP_Lxyz",			"(GenKplusIP_p4.Vect() - GenLeptonIP_p4.Vect()).Mag()")
+		
+		### GEN ALP VERTEX ###
+	   	.Define("GenKplus_vtx0", "TVector3(GenKplus_vertex_x.at(0), GenKplus_vertex_y.at(0), GenKplus_vertex_z.at(0))")
+	   	.Define("GenKplus_vtx1", "TVector3(GenKplus_vertex_x.at(1), GenKplus_vertex_y.at(1), GenKplus_vertex_z.at(1))")
+	   	.Define("GenKplus_vtx2", "TVector3(GenKplus_vertex_x.at(2), GenKplus_vertex_y.at(2), GenKplus_vertex_z.at(2))")
+	   	.Define("GenKplus_vtx3", "TVector3(GenKplus_vertex_x.at(3), GenKplus_vertex_y.at(3), GenKplus_vertex_z.at(3))")
+	   
+	   	# distance from kaon 0's vertex to kaons 1, 2, 3's vertices - the smallest one is its partner
+	   	.Define("Gen_dv_01", "(GenKplus_vtx0-GenKplus_vtx1).Mag()")
+	   	.Define("Gen_dv_02", "(GenKplus_vtx0-GenKplus_vtx2).Mag()")
+	   	.Define("Gen_dv_03", "(GenKplus_vtx0-GenKplus_vtx3).Mag()")
+	   
+	   	# indices (into GenKplus_tlv / GenKplus_vertex_*) of the two kaons that make up each ALP
+	   	.Define("GenAlp0_KaonIdx", "(Gen_dv_01<=Gen_dv_02 && Gen_dv_01<=Gen_dv_03) ? ROOT::RVecI{0,1} : (Gen_dv_02<=Gen_dv_03 ? ROOT::RVecI{0,2} : ROOT::RVecI{0,3})")
+	   	.Define("GenAlp1_KaonIdx", "(Gen_dv_01<=Gen_dv_02 && Gen_dv_01<=Gen_dv_03) ? ROOT::RVecI{2,3} : (Gen_dv_02<=Gen_dv_03 ? ROOT::RVecI{1,3} : ROOT::RVecI{1,2})")
+	   
+	   	# each ALP's true 4-momentum: sum of its two (correctly-paired) kaons - exact, no mass heuristic
+	   	.Define("Gen_alp0", "GenKplus_tlv.at(GenAlp0_KaonIdx.at(0)) + GenKplus_tlv.at(GenAlp0_KaonIdx.at(1))")
+	   	.Define("Gen_alp1", "GenKplus_tlv.at(GenAlp1_KaonIdx.at(0)) + GenKplus_tlv.at(GenAlp1_KaonIdx.at(1))")
+	   
+	   	.Define("Gen_alp0_m",	"Gen_alp0.M()")
+	   	.Define("Gen_alp0_pt",	"Gen_alp0.Pt()")
+	   	.Define("Gen_alp1_m",	"Gen_alp1.M()")
+	   	.Define("Gen_alp1_pt",	"Gen_alp1.Pt()")
+	   
+	   	# both kaons of a pair share the same production vertex (=ALP decay vertex); take the first
+	   	.Define("GenAlp0_vertex_x", "GenKplus_vertex_x.at(GenAlp0_KaonIdx.at(0))")
+	   	.Define("GenAlp0_vertex_y", "GenKplus_vertex_y.at(GenAlp0_KaonIdx.at(0))")
+	   	.Define("GenAlp0_vertex_z", "GenKplus_vertex_z.at(GenAlp0_KaonIdx.at(0))")
+	   	.Define("GenAlp1_vertex_x", "GenKplus_vertex_x.at(GenAlp1_KaonIdx.at(0))")
+	   	.Define("GenAlp1_vertex_y", "GenKplus_vertex_y.at(GenAlp1_KaonIdx.at(0))")
+	   	.Define("GenAlp1_vertex_z", "GenKplus_vertex_z.at(GenAlp1_KaonIdx.at(0))")
+	   
+	   	.Define("GenAlp0Vertex_p4", "TLorentzVector(GenAlp0_vertex_x, GenAlp0_vertex_y, GenAlp0_vertex_z, 0.)")
+	   	.Define("GenAlp1Vertex_p4", "TLorentzVector(GenAlp1_vertex_x, GenAlp1_vertex_y, GenAlp1_vertex_z, 0.)")
+	   
+	   	# ALP gen decay length, w.r.t. the primary (lepton) vertex
+	   	.Define("GenAlp0_Lxyz", "(GenAlp0Vertex_p4.Vect() - GenLeptonIP_p4.Vect()).Mag()")
+	   	.Define("GenAlp1_Lxyz", "(GenAlp1Vertex_p4.Vect() - GenLeptonIP_p4.Vect()).Mag()")
 	   
 	   	# removing electrons and muons from reco particles and setting charge==1 to get K candidates
 	   	.Define("Cands",        	"ReconstructedParticle::remove(ReconstructedParticles, RecoElectrons)")
@@ -327,11 +351,14 @@ class RDFanalysis():
 	   	.Define("RecoKplus_theta",  "ReconstructedParticle::get_theta(RecoKplus)")
 	   	.Define("RecoKplus_phi",	"ReconstructedParticle::get_phi(RecoKplus)") #polar angle in the transverse plane phi
 	   	.Define("RecoKplus_charge", "ReconstructedParticle::get_charge(RecoKplus)")
+	   	
 	   	# constructing a TLV to apply kaon mass and pt cut
-	   	.Define("RecoKplus_tlv",		"FCCAnalyses::ZHfunctions::build_p4(RecoKplus_px, RecoKplus_py, RecoKplus_pz, RecoKplus_e)")
-	   	.Define("RecoKplus_tlv_mass",	"FCCAnalyses::ZHfunctions::get_mass_tlv(RecoKplus_tlv)")
-	   	.Define("RecoKplus_MassCut",	"RecoKplus_tlv[RecoKplus_tlv_mass>0.4 && RecoKplus_tlv_mass<0.6]")
-	   	.Define("RecoKplus_MassCut_pt", "FCCAnalyses::ZHfunctions::get_pt_tlv(RecoKplus_MassCut)")
+	   	.Define("RecoKplus_tlv",			"FCCAnalyses::ZHfunctions::build_p4(RecoKplus_px, RecoKplus_py, RecoKplus_pz, RecoKplus_e)")
+	   	.Define("RecoKplus_tlv_mass",		"FCCAnalyses::ZHfunctions::get_mass_tlv(RecoKplus_tlv)")
+	   	.Define("RecoKplus_MassCut",		"RecoKplus_tlv[RecoKplus_tlv_mass>0.4 && RecoKplus_tlv_mass<0.6]")
+	   	.Define("RecoKplus_MassCut_pt", 	"FCCAnalyses::ZHfunctions::get_pt_tlv(RecoKplus_MassCut)")
+	   	.Define("RecoKplus_MassCut_charge",	"RecoKplus_charge[RecoKplus_tlv_mass>0.4 && RecoKplus_tlv_mass<0.6]")
+	   	
 	   	# tracks
 	   	.Define("RecoKplus_TrackSel",		"RecoKplus[RecoKplus_tlv_mass>0.4 && RecoKplus_tlv_mass<0.6]")
 	   	.Define("RecoKplusTrack",			"ReconstructedParticle2Track::getRP2TRK(RecoKplus_TrackSel, _EFlowTrack_trackStates)")
@@ -343,19 +370,19 @@ class RDFanalysis():
 	   	.Define("RecoKplusTrack_Z0cov",		"ReconstructedParticle2Track::getRP2TRK_Z0_cov(RecoKplus_TrackSel,_EFlowTrack_trackStates)")
 	   	
 	   	### KAON SELECTION ###
-	   	.Filter("RecoKplus_MassCut.size()==4 && (RecoKplus_charge.at(0)+RecoKplus_charge.at(1)+RecoKplus_charge.at(2)+RecoKplus_charge.at(3))==0")
+	   	.Filter("RecoKplus_MassCut.size()==4 && (RecoKplus_MassCut_charge.at(0)+RecoKplus_MassCut_charge.at(1)+RecoKplus_MassCut_charge.at(2)+RecoKplus_MassCut_charge.at(3))==0")
 	   	.Filter("RecoKplus_MassCut_pt.at(0) > 1.0")
 	   	
 	   	### VERTEX RECONSTRUCTION ###
 	   	# Primary IP (Primary IP) -> for leptons
-	   	.Define("RecoDecayVertexObjectLepton",	"VertexFitterSimple::VertexFitter_Tk(0, RecoLeptonTrack)")
+	   	.Define("RecoDecayVertexObjectLepton",	"VertexFitterSimple::VertexFitter_Tk(1, RecoLeptonTrack, true, 4.5, 20e-3, 300)")
 	   	.Define("RecoDecayVertexLepton",		"VertexingUtils::get_VertexData(RecoDecayVertexObjectLepton)")
 	   	.Define("RecoLeptonIP_p4",				"TLorentzVector(RecoDecayVertexLepton.position.x, RecoDecayVertexLepton.position.y, RecoDecayVertexLepton.position.z, 0.)")
 	   	.Define("RecoLeptonIP_px",				"RecoLeptonIP_p4.Px()")
 	   	.Define("RecoLeptonIP_py",				"RecoLeptonIP_p4.Py()")
 	   	.Define("RecoLeptonIP_pz",				"RecoLeptonIP_p4.Pz()")
-	   	# Secondary IP or Displaced Vertex (Secondary IP or DV) -> for kaons
-	   	.Define("RecoDecayVertexObjectKplus",	"VertexFitterSimple::VertexFitter_Tk(0, RecoKplusTrack)")
+	   	# Secondary IP or Displaced Vertex (Secondary IP or DV) -> for all 4 kaons
+	   	.Define("RecoDecayVertexObjectKplus",	"VertexFitterSimple::VertexFitter_Tk(2, RecoKplusTrack)")
 	   	.Define("RecoDecayVertexKplus",			"VertexingUtils::get_VertexData(RecoDecayVertexObjectKplus)")
 	   	.Define("RecoKplusIP_p4",				"TLorentzVector(RecoDecayVertexKplus.position.x, RecoDecayVertexKplus.position.y, RecoDecayVertexKplus.position.z, 0.)")
 	   	.Define("RecoKplusIP_px",				"RecoKplusIP_p4.Px()")
@@ -368,7 +395,6 @@ class RDFanalysis():
 	   	.Define("Kplus_1",	"RecoKplus_MassCut.at(1)")
 	   	.Define("Kplus_2",	"RecoKplus_MassCut.at(2)")
 	   	.Define("Kplus_3",	"RecoKplus_MassCut.at(3)")
-	   
 	   	# accessing the individual 4 kaon properties
 	   	.Define("Kplus_0_m",	"Kplus_0.M()")
 	   	.Define("Kplus_0_e",	"Kplus_0.E()")
@@ -380,7 +406,7 @@ class RDFanalysis():
 	   	.Define("Kplus_0_eta",	"Kplus_0.Eta()")
 	   	.Define("Kplus_0_phi",	"Kplus_0.Phi()")
 		.Define("Kplus_0_theta","Kplus_0.Theta()")
-    
+  
 	   	.Define("Kplus_1_m",	"Kplus_1.M()")
 	   	.Define("Kplus_1_e",	"Kplus_1.E()")
 	   	.Define("Kplus_1_p",	"Kplus_1.P()")
@@ -419,9 +445,13 @@ class RDFanalysis():
 	   	.Define("a1_14", "Kplus_0 + Kplus_3")
 	   	.Define("a2_14", "Kplus_1 + Kplus_2")
 	   	
-	   	.Define("dm_12", "abs(a1_12.M() - a2_12.M())")
-	   	.Define("dm_13", "abs(a1_13.M() - a2_13.M())")
-	   	.Define("dm_14", "abs(a1_14.M() - a2_14.M())")
+		.Define("valid_12", "(RecoKplus_MassCut_charge.at(0)+RecoKplus_MassCut_charge.at(1))==0")
+		.Define("valid_13", "(RecoKplus_MassCut_charge.at(0)+RecoKplus_MassCut_charge.at(2))==0")
+		.Define("valid_14", "(RecoKplus_MassCut_charge.at(0)+RecoKplus_MassCut_charge.at(3))==0")
+		
+		.Define("dm_12", "valid_12 ? abs(a1_12.M() - a2_12.M()) : 1e9")
+		.Define("dm_13", "valid_13 ? abs(a1_13.M() - a2_13.M()) : 1e9")
+		.Define("dm_14", "valid_14 ? abs(a1_14.M() - a2_14.M()) : 1e9")
 	   
 	   	.Define("mass_diff_min", "std::min({dm_12, dm_13, dm_14})")
 	   
@@ -448,10 +478,38 @@ class RDFanalysis():
 		.Define("alp_1_pz",		"alp_1.Pz()")
 		.Define("alp_1_eta",	"alp_1.Eta()")
 		.Define("alp_1_phi",	"alp_1.Phi()")
-
+		
+	   	.Define("RecoAlp0_KaonIdx", "mass_diff_min==dm_12 ? ROOT::RVecI{0,1} : (mass_diff_min==dm_13 ? ROOT::RVecI{0,2} : ROOT::RVecI{0,3})")
+	   	.Define("RecoAlp1_KaonIdx", "mass_diff_min==dm_12 ? ROOT::RVecI{2,3} : (mass_diff_min==dm_13 ? ROOT::RVecI{1,3} : ROOT::RVecI{1,2})")
+	   
+	   	.Define("RecoKplus_TrackSel_alp0",	"ROOT::VecOps::Take(RecoKplus_TrackSel, RecoAlp0_KaonIdx)")
+	   	.Define("RecoKplus_TrackSel_alp1",	"ROOT::VecOps::Take(RecoKplus_TrackSel, RecoAlp1_KaonIdx)")
+	   
+	   	.Define("RecoKplusTrack_alp0",	"ReconstructedParticle2Track::getRP2TRK(RecoKplus_TrackSel_alp0, _EFlowTrack_trackStates)")
+	   	.Define("RecoKplusTrack_alp1",	"ReconstructedParticle2Track::getRP2TRK(RecoKplus_TrackSel_alp1, _EFlowTrack_trackStates)")
+	   
+	   	.Define("RecoDecayVertexObjectAlp0", "VertexFitterSimple::VertexFitter_Tk(2, RecoKplusTrack_alp0)")
+	   	.Define("RecoDecayVertexObjectAlp1", "VertexFitterSimple::VertexFitter_Tk(2, RecoKplusTrack_alp1)")
+	   
+	   	.Define("RecoDecayVertexAlp0", "VertexingUtils::get_VertexData(RecoDecayVertexObjectAlp0)")
+	   	.Define("RecoDecayVertexAlp1", "VertexingUtils::get_VertexData(RecoDecayVertexObjectAlp1)")
+	   
+	   	.Define("RecoAlp0Vertex_x", "RecoDecayVertexAlp0.position.x")
+	   	.Define("RecoAlp0Vertex_y", "RecoDecayVertexAlp0.position.y")
+	   	.Define("RecoAlp0Vertex_z", "RecoDecayVertexAlp0.position.z")
+	   	.Define("RecoAlp1Vertex_x", "RecoDecayVertexAlp1.position.x")
+	   	.Define("RecoAlp1Vertex_y", "RecoDecayVertexAlp1.position.y")
+	   	.Define("RecoAlp1Vertex_z", "RecoDecayVertexAlp1.position.z")
+	   
+	   	.Define("RecoAlp0Vertex_p4", "TLorentzVector(RecoAlp0Vertex_x, RecoAlp0Vertex_y, RecoAlp0Vertex_z, 0.)")
+	   	.Define("RecoAlp1Vertex_p4", "TLorentzVector(RecoAlp1Vertex_x, RecoAlp1Vertex_y, RecoAlp1Vertex_z, 0.)")
+	   
+	   	# ALP reconstructed decay length w.r.t. the primary (lepton) vertex
+	   	.Define("RecoAlp0_Lxyz", "(RecoAlp0Vertex_p4.Vect() - RecoLeptonIP_p4.Vect()).Mag()")
+	   	.Define("RecoAlp1_Lxyz", "(RecoAlp1Vertex_p4.Vect() - RecoLeptonIP_p4.Vect()).Mag()")
+	   	
 	   	### HIGGS RECONSTRUCTION ###
 	   	.Define("RecoHiggs",		"Kplus_0 + Kplus_1 + Kplus_2 + Kplus_3")
-		
 		# getting RecoHiggs_k and RecoHiggs_a properties
 		.Define("RecoHiggs_mass",	"RecoHiggs.M()")
 		.Define("RecoHiggs_e",		"RecoHiggs.E()")
@@ -492,9 +550,6 @@ class RDFanalysis():
 		.Define("Lepton_1_pz",	"Lepton_1.Pz()")
 		.Define("Lepton_1_eta",	"Lepton_1.Eta()")
 		.Define("Lepton_1_phi",	"Lepton_1.Phi()")
-		
-		# useful to see which flavour Z was built from
-		.Define("RecoZ_leptonFlavor",	"n_RecoElectrons==2 ? 0:1")
 		
 		# summing these leptons together to get reconstructed Z
 		.Define("RecoZ",	"Lepton_0 + Lepton_1")
@@ -548,6 +603,9 @@ class RDFanalysis():
 				"GenKplus_phi",
 				"GenKplus_charge",
 				"GenKplus_tlv_mass",
+				"GenKplus_vertex_x",
+				"GenKplus_vertex_y",
+				"GenKplus_vertex_z",
 				
 				# MC gamma
 				"GenPhoton_PID",
@@ -594,6 +652,25 @@ class RDFanalysis():
 				"FSGenMuon_phi",
 				"FSGenMuon_theta",
 				"FSGenMuon_charge",
+				
+				# MC displacement
+				"GenKplusIP_p4",
+				"GenLeptonIP_p4",
+				"GenIP_Lxyz",
+				
+				# MC vertices
+				"Gen_alp0_m",
+				"Gen_alp0_pt",
+				"Gen_alp1_m",
+				"Gen_alp1_pt",
+				"GenAlp0_vertex_x",
+				"GenAlp0_vertex_y",
+				"GenAlp0_vertex_z",
+				"GenAlp1_vertex_x",
+				"GenAlp1_vertex_y",
+				"GenAlp1_vertex_z",
+				"GenAlp0_Lxyz",
+				"GenAlp1_Lxyz",
 				
 				# RECO k+
 				"n_RecoKplus",
@@ -753,7 +830,6 @@ class RDFanalysis():
 				"RecoZ_pz",
 				"RecoZ_eta",
 				"RecoZ_phi",
-				"RecoZ_leptonFlavor",
 				"RecoZ_theta",
 				
 				# RECO IND leptons
@@ -816,6 +892,14 @@ class RDFanalysis():
 				"RecoKplusIP_pz",
 				
 				"RecoIP_Lxyz",
+				"RecoAlp0Vertex_x",
+				"RecoAlp0Vertex_y",
+				"RecoAlp0Vertex_z",
+				"RecoAlp1Vertex_x",
+				"RecoAlp1Vertex_y",
+				"RecoAlp1Vertex_z",
+				"RecoAlp0_Lxyz",
+				"RecoAlp1_Lxyz",
 
 				# RECO EMISS
 				"RecoEmiss_e",

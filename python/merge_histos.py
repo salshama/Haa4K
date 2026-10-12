@@ -306,7 +306,6 @@ ALL_BKG_PROCESSES = [
 			"wzp6_ee_qqH_HWW_ecm240",
 			"wzp6_ee_qqH_HZZ_ecm240",]
 
-# mgp8_ee_{ee|mumu}H_HAlpAlp_{mass}_ecm240_{ctau}
 SIGNAL_PATTERN	= re.compile(r"^mgp8_ee_(ee|mumu)H_HAlpAlp_(m[0-9p]+)_ecm240_(ctau[0-9]+m+)$")
 
 def file_exists(path):
@@ -351,6 +350,10 @@ def write_merged_sample(directory, out_name, process_list, variables, cut, out_d
         os.remove(output)
 
 def discover_signal_processes(directory, cut):
+    """
+    Individual ee and mumu signal processes on disk for this cut.
+    Background is summed; signals are copied through unchanged.
+    """
     procs = []
     if not os.path.isdir(directory):
         return procs
@@ -368,11 +371,10 @@ for tag in TAG:
     variables = VARIABLES
 
     for cut in CUTS[tag]:
-        # one bkg_sum for all bkg processes
-        write_merged_sample(directory, "bkg_sum", ALL_BKG_PROCESSES, variables, cut, OUTPUT_DIRECTORY)
+        write_merged_sample(directory, "sum_bkg", ALL_BKG_PROCESSES, variables, cut, OUTPUT_DIRECTORY)
 
-        # keep signals separate
         for proc in discover_signal_processes(directory, cut):
             write_merged_sample(directory, proc, [proc], variables, cut, OUTPUT_DIRECTORY)
+            print(f"[{proc}] kept as individual signal sample")
 
         print(f"Done: {tag}, {cut}")

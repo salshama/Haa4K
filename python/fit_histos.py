@@ -1,19 +1,12 @@
 """
-bkg_sum_{cut}_histo.root       (one file, summed over all bkg processes)
-mgp8_ee_*HAlpAlp*_{cut}_histo.root   (one file per signal mass point)
-
-For the chosen VARIABLE:
-    1. Loads the summed background histogram.
-    2. Optionally rebins it coarser (BKG_REBIN) before fitting, since a fit
-       to a very finely-binned, low-stats background is noisy.
-    3. Fits several candidate smooth functions (expo, pol2, pol3, pol5) over
-       a wide range, prints a goodness-of-fit comparison table for all of
-       them, and picks the best one (or uses FORCE_FIT_FUNC if you set it).
-    4. Samples the chosen fit onto a fine signal-region (SR) binning.
-    5. Rebins each signal process onto the same fine SR binning.
-    6. Writes one combined output ROOT file per variable/cut.
-       Also makes per-signal and combined plots, restricted to a
-       user-selected subset of signal points (mass x ctau).
+1. Loads the summed background histogram.
+2. Optionally rebins it coarser (BKG_REBIN) before fitting
+3. Fits several candidate smooth functions over a wide range,
+	prints a goodness-of-fit comparison table for all of
+	them, and picks the best one (or uses FORCE_FIT_FUNC if you set it)
+4. Samples the chosen fit onto a fine (SR) binning
+5. Rebins each signal process onto the same fine SR binning
+6. Writes one combined output ROOT file per variable/cut and plots.
 """
 
 import re
@@ -87,16 +80,21 @@ FIT_CANDIDATES = ["expo", "pol2", "pol3", "pol5"]
 # Set to one of FIT_CANDIDATES to force that choice; leave as None for the best
 FORCE_FIT_FUNC = None
 
-signal_files = glob.glob(f"{MERGED_DIR}/mgp8_ee_*HAlpAlp*_{CUT}_histo.root")
-bkg_sum_file = f"{MERGED_DIR}/bkg_sum_{CUT}_histo.root"
+# Individual ee and mumu signal samples (merge_histos keeps them separate).
+# Plots sum the two Z decay channels into one ee → Z → ℓℓH curve.
+signal_files = (
+    glob.glob(f"{MERGED_DIR}/mgp8_ee_eeH_HAlpAlp*_{CUT}_histo.root")
+    + glob.glob(f"{MERGED_DIR}/mgp8_ee_mumuH_HAlpAlp*_{CUT}_histo.root")
+)
+bkg_sum_file = f"{MERGED_DIR}/sum_bkg_{CUT}_histo.root"
 
-# one combined output file per variable/cut: bkg_sum + every signal process
+# one combined output file per variable/cut: sum_bkg + every signal process
 output_file = os.path.join(OUTPUT_DIR, f"{VARIABLE}_{CUT}_rebinned.root")
 
-# Captures channel (ee/mumu), mass (e.g. "10p0"), and the FULL ctau string
-# including its unit (e.g. "1mm" or "1m") as separate groups, so ctau values
-# that share a leading digit but differ in unit (1mm vs 1m) are distinguished.
-SIGNAL_PATTERN = re.compile(r"^mgp8_ee_(ee|mumu)H_HAlpAlp_m([0-9p]+)_ecm240_ctau([0-9]+m+)$")
+# flavour (ee|mumu|ll), mass (e.g. "10p0"), and full ctau including unit
+SIGNAL_PATTERN = re.compile(
+    r"^mgp8_ee_(ee|mumu|ll)H_HAlpAlp_m([0-9p]+)_ecm240_ctau([0-9]+m+)$"
+)
 
 SIGNAL_MASSES = ["10p0", "30p0", "60p0"]
 SIGNAL_CTAUS  = ["1mm", "1m"]
@@ -150,6 +148,27 @@ def signal_point_of(proc_name):
         return None
     return (m.group(2), m.group(3))
 
+def ll_proc_name(mass, ctau):
+    return f"mgp8_ee_llH_HAlpAlp_m{mass}_ecm240_ctau{ctau}"
+
+def sum_ll_for_plot(signal_hists):
+    """
+    Add ee + mumu templates that share (mass, ctau) so plots show
+    e+e- → ZH, Z → ℓℓ rather than the two flavours separately.
+    """
+    summed = {}
+    for proc, h in signal_hists.items():
+        point = signal_point_of(proc)
+        if point is None:
+            continue
+        name = ll_proc_name(*point)
+        if name not in summed:
+            summed[name] = h.Clone(name)
+            summed[name].SetDirectory(0)
+        else:
+            summed[name].Add(h)
+    return summed
+
 def is_selected_signal(proc_name):
     """
     True if proc_name's (mass, ctau) is in SIGNAL_POINTS
@@ -160,9 +179,6 @@ def is_selected_signal(proc_name):
 def color_for_signal(proc_name):
     point = signal_point_of(proc_name)
     return SIGNAL_POINT_COLOR.get(point, ROOT.TColor.GetColor(_color_hex_for_index(0)))
-
-def channel_of(proc_name):
-    return "mumu" if "mumu" in proc_name.lower() else "ee"
 
 def process_name(filepath, cut=CUT):
     basename = os.path.basename(filepath)
@@ -228,8 +244,7 @@ def fit_one_candidate(h_density, fit_func, fit_xmin, fit_xmax):
         chi2=chi2,
         ndf=ndf,
         chi2_ndf=(chi2 / ndf if ndf > 0 else float("nan")),
-        prob=prob,
-    )
+        prob=prob,)
 
 def print_comparison_table(results):
     print("\n" + "=" * 72)
@@ -272,7 +287,7 @@ def save_diagnostic_plot(h_density, results, best_func):
     c.SetBottomMargin(0.12)
 
     h_density.SetStats(0)
-    h_density.SetTitle(f"Background fit diagnostics")
+    h_density.SetTitle(f"Background fit diagnostics (chosen: {best_func})")
     h_density.SetLineColor(ROOT.kBlack)
     h_density.SetMarkerColor(ROOT.kBlack)
     h_density.SetLineWidth(2)
@@ -293,14 +308,13 @@ def save_diagnostic_plot(h_density, results, best_func):
 
     h_density.Draw("E")
 
-    leg = ROOT.TLegend(0.715,0.12,0.985,0.90)
-
-    leg.SetTextSize(0.022)
+    leg = ROOT.TLegend(0.70, 0.10, 0.99, 0.92)
+    leg.SetTextSize(0.032)
     leg.SetTextFont(42)
     leg.SetFillColor(ROOT.kWhite)
     leg.SetBorderSize(1)
-    leg.SetMargin(0.06)
-
+    leg.SetMargin(0.09)
+    
     leg.AddEntry(h_density,"Summed bkg (rebinned)","lep")
 
     colors = [ROOT.kRed,ROOT.kBlue,ROOT.kGreen + 2,ROOT.kMagenta + 1]
@@ -312,23 +326,22 @@ def save_diagnostic_plot(h_density, results, best_func):
         is_best = (r["fit_func"] == best_func)
 
         f1.SetLineColor(colors[i % len(colors)])
-        f1.SetLineWidth(3 if is_best else 1)
+        f1.SetLineWidth(3 if is_best else 2)
         f1.SetLineStyle(1 if is_best else 2)
 
         f1.Draw("SAME")
 
-        star = " (chosen)" if is_best else ""
-
         label = (
             f"{r['fit_func']}: "
             f"#chi^{{2}}/ndf={r['chi2_ndf']:.2f}, "
-            f"p={r['prob']:.3f}{star}"
+            f"p={r['prob']:.3f}"
         )
 
         leg.AddEntry(f1, label, "l")
 
     leg.Draw()
 
+    c.SetRightMargin(0.32)
     c.RedrawAxis()
 
     c.Update()
@@ -382,7 +395,7 @@ def build_bkg_sum():
     f1 = best["f1"]
 
     # sample chosen fit onto fine SR histogram
-    h_fine = ROOT.TH1F("bkg_sum", "bkg_sum", sig_nbins, sig_xmin, sig_xmax)
+    h_fine = ROOT.TH1F("sum_bkg", "sum_bkg", sig_nbins, sig_xmin, sig_xmax)
     h_fine.SetDirectory(0)
     bin_width_fine = h_fine.GetBinWidth(1)
 
@@ -473,7 +486,7 @@ def make_plots(proc_name, h_sig, bkg_hist, plot_dir):
             bkg_hist.SetMaximum(max(bkg_hist.GetMaximum(), h_sig.GetMaximum()) * 3)
 
         bkg_hist.Draw("HIST")
-        leg.AddEntry(bkg_hist, "Sum bkg", "l")
+        leg.AddEntry(bkg_hist, "sum_bkg", "l")
 
         h_sig.SetLineColor(sig_color)
         h_sig.SetLineWidth(2)
@@ -490,6 +503,8 @@ def make_plots(proc_name, h_sig, bkg_hist, plot_dir):
         latex.SetNDC()
         latex.SetTextSize(0.03)
         latex.DrawLatex(0.18, 0.84, f"#bf{{#it{{{rightText}}}}}")
+        latex.SetTextAlign(11)
+        latex.DrawLatex(0.18, 0.79, "e^{+}e^{-} #rightarrow ZH, Z #rightarrow #ell^{+}#ell^{-}")
         latex.SetTextAlign(31)
         latex.DrawLatex(0.92, 0.92, f"#it{{{leftText}}}")
 
@@ -507,13 +522,13 @@ def make_plots(proc_name, h_sig, bkg_hist, plot_dir):
         c.SaveAs(os.path.join(plot_dir, f"{out_base}.pdf"))
         print(f"    Saved {scale} PDF and PNG for {proc_name}")
 
-def make_combined_plot(channel_label, signal_hists, bkg_hist, plot_dir):
+def make_combined_plot(label, signal_hists, bkg_hist, plot_dir):
     os.makedirs(plot_dir, exist_ok=True)
     proc_names = sorted(signal_hists.keys())
     nsig = len(proc_names)
 
     for scale in ["lin", "log"]:
-        c = ROOT.TCanvas(f"c_{channel_label}_{scale}", f"c_{channel_label}_{scale}", 800, 600)
+        c = ROOT.TCanvas(f"c_{label}_{scale}", f"c_{label}_{scale}", 800, 600)
         c.SetTicks(1, 1)
         c.SetLeftMargin(0.14)
         c.SetRightMargin(0.08)
@@ -547,7 +562,7 @@ def make_combined_plot(channel_label, signal_hists, bkg_hist, plot_dir):
             bkg_hist.SetMaximum(max(bkg_hist.GetMaximum(), max_sig) * 3)
 
         bkg_hist.Draw("HIST")
-        bkgleg.AddEntry(bkg_hist, "Sum bkg", "l")
+        bkgleg.AddEntry(bkg_hist, "sum_bkg", "l")
 
         for proc_name in proc_names:
             h = signal_hists[proc_name]
@@ -557,8 +572,8 @@ def make_combined_plot(channel_label, signal_hists, bkg_hist, plot_dir):
             h.SetStats(0)
             h.SetTitle("")
             h.Draw("HIST SAME")
-            label = pretty_label(proc_name)
-            sigleg.AddEntry(h, label, "l")
+            sig_label = pretty_label(proc_name)
+            sigleg.AddEntry(h, sig_label, "l")
 
         leftText = "FCCAnalyses: FCC-ee Simulation (Delphes)"
         rightText = f"#sqrt{{s}} = {energy} GeV, L = {intLumi} ab^{{-1}}"
@@ -567,6 +582,8 @@ def make_combined_plot(channel_label, signal_hists, bkg_hist, plot_dir):
         latex.SetNDC()
         latex.SetTextSize(0.03)
         latex.DrawLatex(0.18, 0.84, f"#bf{{#it{{{rightText}}}}}")
+        latex.SetTextAlign(11)
+        latex.DrawLatex(0.18, 0.79, "e^{+}e^{-} #rightarrow ZH, Z #rightarrow #ell^{+}#ell^{-}")
         latex.SetTextAlign(31)
         latex.DrawLatex(0.92, 0.92, f"#it{{{leftText}}}")
 
@@ -580,14 +597,16 @@ def make_combined_plot(channel_label, signal_hists, bkg_hist, plot_dir):
         c.Modified()
         c.Update()
 
-        out_base = f"{VARIABLE}_{CUT}_{channel_label}_allsignals_{scale}"
+        out_base = f"{VARIABLE}_{CUT}_{label}_allsignals_{scale}"
         c.SaveAs(os.path.join(plot_dir, f"{out_base}.png"))
         c.SaveAs(os.path.join(plot_dir, f"{out_base}.pdf"))
-        print(f"    Saved {scale} PDF and PNG for combined {channel_label} plot")
+        print(f"    Saved {scale} PDF and PNG for combined {label} plot")
 
 def main():
     if not signal_files:
-        raise RuntimeError(f"No signal files found matching {MERGED_DIR}/mgp8_ee_*HAlpAlp*_{CUT}_histo.root")
+        raise RuntimeError(
+            f"No signal files found matching {MERGED_DIR}/mgp8_ee_(ee|mumu)H_HAlpAlp*_{CUT}_histo.root"
+        )
     if not os.path.isfile(bkg_sum_file):
         raise RuntimeError(f"Background sum file not found: {bkg_sum_file}")
 
@@ -603,58 +622,51 @@ def main():
     print(f"\nSignal histograms ({sig_nbins} bins, {sig_xmin}-{sig_xmax} GeV)")
 
     signal_hists = {} # proc -> h_sig
-    signal_hists_by_channel = {"ee": {}, "mumu": {}}
 
     for signal_file in sorted(signal_files):
         proc, h_sig = build_signal_hist(signal_file)
         if h_sig is None:
             continue
         signal_hists[proc] = h_sig
-        signal_hists_by_channel[channel_of(proc)][proc] = h_sig
 
     if not signal_hists:
         raise RuntimeError("No signal histograms were built successfully - nothing to write")
 
-    # write single combined output file (all sig)
+    # write fitted templates: sum_bkg + separate ee and mumu signals
     out_f = ROOT.TFile.Open(output_file, "RECREATE")
     out_f.cd()
-    bkg_sum_hist.Write("bkg_sum", ROOT.TObject.kOverwrite)
+    bkg_sum_hist.Write("sum_bkg", ROOT.TObject.kOverwrite)
     for proc, h_sig in signal_hists.items():
         h_sig.Write(proc, ROOT.TObject.kOverwrite)
     out_f.ls()
     out_f.Close()
     print(f"\nWritten combined file: {output_file}")
-    print(f"  Contains: bkg_sum + {len(signal_hists)} signal process(es):")
+    print(f"  Contains: sum_bkg + {len(signal_hists)} signal process(es):")
     for proc in signal_hists:
         print(f"    {proc}")
 
-    plotted_signal_hists = {p: h for p, h in signal_hists.items() if is_selected_signal(p)}
+    selected = {p: h for p, h in signal_hists.items() if is_selected_signal(p)}
+    plotted_signal_hists = sum_ll_for_plot(selected)
 
     if not plotted_signal_hists:
         print("\nWARNING: none of the found signal processes match the "
               "SIGNAL_MASSES/SIGNAL_CTAUS selection - no plots will be made.")
 
-    skipped = sorted(set(signal_hists) - set(plotted_signal_hists))
+    skipped = sorted(p for p in signal_hists if not is_selected_signal(p))
     if skipped:
         print(f"\nSkipping plots for {len(skipped)} signal process(es) not in the selection:")
         for proc in skipped:
             print(f"    {proc}")
 
-    # per-signal overlay plots
+    # per (mass, ctau) overlay: ee + mumu summed as Z → ℓℓ
     for proc, h_sig in plotted_signal_hists.items():
         make_plots(proc, h_sig, bkg_sum_hist, PLOT_DIR)
 
-    # combined sig + bkg per channel
-    plotted_by_channel = {"ee": {}, "mumu": {}}
-    for proc, h_sig in plotted_signal_hists.items():
-        plotted_by_channel[channel_of(proc)][proc] = h_sig
-
-    for ch_label, hists in plotted_by_channel.items():
-        if hists:
-            print(f"\nBuilding combined plot for channel: {ch_label} ({len(hists)} signal points)")
-            make_combined_plot(ch_label, hists, bkg_sum_hist, PLOT_DIR)
-        else:
-            print(f"\nNo selected signal histograms found for channel: {ch_label} - skipping combined plot")
+    if plotted_signal_hists:
+        print(f"\nBuilding combined plot ({len(plotted_signal_hists)} llH signal points)")
+        make_combined_plot("llH", plotted_signal_hists, bkg_sum_hist, PLOT_DIR)
+    else:
+        print("\nNo selected signal histograms found - skipping combined plot")
 
     print(f"\nDone. Background fit function used: {chosen_fit}")
     print(f"Combined output file: {output_file}")

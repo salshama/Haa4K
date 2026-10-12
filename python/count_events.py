@@ -1,31 +1,11 @@
 #!/usr/bin/env python3
-"""
-count_events.py
-
-Counts surviving events for any number of named stage1(+final) output
-directories -- e.g. "filter1", "filter1_filter2", "filter1_lepton",
-"filter1_filter2_lepton" -- and compares each against a fixed, known
-generated-sample size (you don't need a "no filters" run since you already
-know each signal sample was generated with 500,000 events).
-
-For every process x every stage it reports:
-  n_events        events in that stage's output ntuple
-  efficiency      n_events / n_generated
-
-Only run this AFTER you have the ROOT output files on disk for every stage
-you list in STAGE_DIRS below (i.e. after running stage1 [+ final] with the
-corresponding filter combination active, to its own output directory).
-
-Usage:
-    python count_events.py
-Edit the CONFIG block below before running.
-"""
 
 import os
 import glob
 import csv
 import ROOT
 from analysis_stage1 import processList
+import math
 
 N_GENERATED = 500000
 
@@ -76,6 +56,37 @@ def get_n_generated(proc):
     if isinstance(N_GENERATED, dict):
         return N_GENERATED.get(proc)
     return N_GENERATED
+
+
+def pdg_round(val, err):
+    """Round err to 2 sig. figs (1 if its leading digits are 355-949), val to the same decimal place."""
+    e = math.floor(math.log10(err))
+    lead3 = round(err / 10 ** (e - 2))
+    if lead3 <= 354:
+        digits = 2
+    elif lead3 <= 949:
+        digits = 1
+    else:
+        e += 1
+        digits = 2
+    p = e - digits + 1  # power of ten of the last kept digit
+    err_r = round(err / 10 ** p) * 10 ** p
+    val_r = round(val / 10 ** p) * 10 ** p
+    return val_r, err_r, p
+
+
+def latex_yield(val, err):
+    """LaTeX string for val +- err. Powers of ten 0 and 1 are typed out, others use a shared exponent."""
+    if err == 0:
+        return "\\(0\\)" if val == 0 else f"\\({val:g}\\)"
+    val_r, err_r, p = pdg_round(val, err)
+    exp10 = math.floor(math.log10(abs(val_r))) if val_r else 0
+    if exp10 in (0, 1):
+        dec = max(0, -p)
+        return f"\\({val_r:.{dec}f} \\pm {err_r:.{dec}f}\\)"
+    dec = max(0, exp10 - p)
+    s = 10 ** exp10
+    return f"\\(({val_r / s:.{dec}f} \\pm {err_r / s:.{dec}f})\\times10^{{{exp10}}}\\)"
 
 def main():
     if not STAGE_DIRS:

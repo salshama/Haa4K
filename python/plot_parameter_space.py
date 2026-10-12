@@ -2,23 +2,26 @@
 
 import re
 import warnings
+import importlib.util
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
-malp = [0.05, 0.1, 0.5, 1.0, 1.5, 5.0, 10, 20, 30, 40, 50, 60]
+malp = [1.0, 1.5, 5.0, 10, 20, 30, 40, 50, 60]
 CTAU_LABELS = ["1mm", "10mm", "1m", "2m"]
 CTAU_MM = {"1mm": 1.0, "10mm": 10.0, "1m": 1000.0, "2m": 2000.0}
 
-sqrt_s = 240.0
-mh = 125.0
-mz = 91.2
-ldet = 2.0          # effective detector radius [m]
-int_lumi = 10.8e6   # pb^-1
-channels = ["ee", "mumu"]
-base_dir = Path("/ceph/salshamaily/haa4K_FCCee/madgraph_3.7.1")
-out_plot_path = Path("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/param_space/")
+sqrt_s			= 240.0
+mh				= 125.0
+mz				= 91.2
+ldet			= 2.0          # effective detector radius [m]
+int_lumi		= 10.8e6   # pb^-1
+channels		= ["ee", "mumu"]
+out_plot_path	= Path("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/param_space/")
+
+# cross sections are taken from analysis_final
+ANALYSIS_FINAL_PATH = Path("/ceph/salshamaily/haa4K_FCCee/analysis/analysis_final.py")
 
 HBAR_C_GEV_MM = 1.973269804e-13
 
@@ -32,24 +35,34 @@ def format_mass_tag(malp_val):
         s += ".0"
     return "m" + s.replace(".", "p")
 
-def run_dir(channel, malp_val, ctau_label):
+def load_xsec_dict(analysis_final_path):
+    """Import analysis_final.py as a module and return its procDictAdd dict."""
+    analysis_final_path = Path(analysis_final_path)
+    if not analysis_final_path.exists():
+        raise FileNotFoundError(
+            f"Could not find analysis_final.py at {analysis_final_path}. "
+            "Update ANALYSIS_FINAL_PATH at the top of this script."
+        )
+    spec = importlib.util.spec_from_file_location("analysis_final", analysis_final_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not hasattr(mod, "procDictAdd"):
+        raise AttributeError(f"{analysis_final_path} has no procDictAdd dict.")
+    return mod.procDictAdd
+
+def xsec_sample_key(channel, malp_val, ctau_label):
+    """Build the processList/procDictAdd key for a given channel/mass/ctau."""
     mass_tag = format_mass_tag(malp_val)
-    dirname = f"mgp8_ee_{channel}H_HAlpAlp_{mass_tag}_ecm240"
-    return base_dir / dirname
+    return f"mgp8_ee_{channel}H_HAlpAlp_{mass_tag}_ecm240_ctau{ctau_label}"
 
-def events_dir(channel, malp_val, ctau_label):
-    return run_dir(channel, malp_val, ctau_label) / "Events" / "run_01"
-
-def read_xsec(banner_path):
-    banner_path = Path(banner_path)
-    if not banner_path.exists():
+def get_xsec_pb(xsec_dict, channel, malp_val, ctau_label):
+    key = xsec_sample_key(channel, malp_val, ctau_label)
+    entry = xsec_dict.get(key)
+    if entry is None:
+        warnings.warn(f"No procDictAdd entry found for {key}")
         return np.nan
-    text = banner_path.read_text()
-    m = re.search(r"Integrated weight \(pb\)\s*:\s*([0-9.eE+\-]+)", text)
-    if not m:
-        warnings.warn(f"Could not find integrated weight in {banner_path}")
-        return np.nan
-    return float(m.group(1))
+    xsec = entry.get("crossSection", np.nan)
+    return float(xsec) if xsec is not None else np.nan
 
 def higgs_lab_kin(sqrt_s, mh, mz):
     Eh = (sqrt_s ** 2 + mh ** 2 - mz ** 2) / (2.0 * sqrt_s)
@@ -96,7 +109,7 @@ def f_dec(ma, ctau_m, sqrt_s, mh, mz, ldet, n_costheta=4000):
     trapz_fn = getattr(np, "trapezoid", None) or np.trapz
     return 0.5 * trapz_fn(integrand, costheta)
 
-def build_grid(channels_use):
+def build_grid(channels_use, xsec_dict):
     n_malp = len(malp)
     n_ctau = len(CTAU_LABELS)
     xsec_pb = np.zeros((n_ctau, n_malp))
@@ -105,8 +118,7 @@ def build_grid(channels_use):
     for i_c, ctau_label in enumerate(CTAU_LABELS):
         for i_m, malp_val in enumerate(malp):
             for channel in channels_use:
-                banner = events_dir(channel, malp_val, ctau_label) / "run_01_tag_1_banner.txt"
-                xsec = read_xsec(banner)
+                xsec = get_xsec_pb(xsec_dict, channel, malp_val, ctau_label)
                 if np.isfinite(xsec):
                     xsec_pb[i_c, i_m] += xsec
                     xsec_found[i_c, i_m] = True
@@ -170,6 +182,7 @@ def _draw_heatmap(vals, x_ticklabels, y_ticklabels, x_axis_label, y_axis_label,
     print(f"Saved {out_dir / out_name}")
     plt.close(fig)
 
+
 def make_plot_2d_ctau(n_events, malp, out_name, subtitle):
     x_ticklabels = [f"{m:g}" for m in malp]
     _draw_heatmap(n_events, x_ticklabels, CTAU_LABELS,
@@ -184,13 +197,15 @@ def make_plot_2d_gamma(n_events, width_arr, malp, out_name, subtitle):
                   out_plot_path, out_name, subtitle=subtitle)
 
 if __name__ == "__main__":
+    xsec_dict = load_xsec_dict(ANALYSIS_FINAL_PATH)
+
     jobs = [
         (["ee"], "alp_parameter_space_ctau_ee", r"$Z\to e^+e^-$"),
         (["mumu"], "alp_parameter_space_ctau_mumu", r"$Z\to\mu^+\mu^-$"),
         (["ee", "mumu"], "alp_parameter_space_ctau", r"$Z\to\ell^+\ell^-$"),
     ]
     for chans, name, sub in jobs:
-        n_events, xsec_pb, fdec, ctau_mm_arr, width_arr = build_grid(chans)
+        n_events, xsec_pb, fdec, ctau_mm_arr, width_arr = build_grid(chans, xsec_dict)
         print(f"\n=== {name}  channels={chans} ===")
         print("m_a [GeV]  |  ctau  |  fdec  |  xsec [pb]  |  n_events")
         for i_c, c_label in enumerate(CTAU_LABELS):

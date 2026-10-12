@@ -183,7 +183,7 @@ def write_pythia_card(ma: float, ctau_mm: float, gen_dir: str, lhe_path: str) ->
     content += 'PartonLevel:FSR = on\n'
     content += '\n'
     content += '! decay of ALP\n'
-    content += f'9000005:all = ALP void 0 0 0 {ma} {width:.6e} 0.1 60.0 0\n'
+    content += f'9000005:all = ALP void 0 0 0 {ma} {width:.6e} 0.1 60.0 {ctau_mm:.6g}\n'
     content += '9000005:oneChannel = 1 1.000 0 321 -321\n'
     content += '9000005:mayDecay = on\n'
     content += '9000005:isResonance = off\n'
