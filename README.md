@@ -61,4 +61,4 @@ The scripts expect a machine with access to the sample storage and to CVMFS. `se
 Source the environment before running a generation script:
 
 ```bash
-source setup_local.sh
+source /ceph/salshamaily/haa4K_FCCee/setup_local.sh
