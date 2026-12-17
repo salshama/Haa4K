@@ -4,7 +4,7 @@ import os
 inputDir = "/ceph/salshamaily/haa4K_FCCee/all_samples"
 
 #Output directory where the files produced at the final-selection level are
-outputDir = "/ceph/salshamaily/haa4K_FCCee/analysis/final_output/all_samples_mgp8sig_norwt_082026"
+outputDir = "/ceph/salshamaily/haa4K_FCCee/analysis/final_output/all_samples_mgp8sig_norwt_122026"
 
 #Integrated luminosity for scaling number of events (required only if setting doScale to true)
 intLumi = 10.8e6 #pb^-1
@@ -387,18 +387,18 @@ histoList = {
 	"FSGenMuon_charge":	{"name":"FSGenMuon_charge",	"title":"Charge of MC Muons",			"bin":50,	"xmin":0,	"xmax":2},
 	
 	# MC ALP
-	"Gen_alp0_m":		{"name":"Gen_alp0_m",		"title":"Mass of 1st MC ALP",			"bin":50,	"xmin":0,	"xmax":100},
-	"Gen_alp0_pt":		{"name":"Gen_alp0_pt",		"title":"Pt of 1st MC ALP",				"bin":50,	"xmin":0,	"xmax":100},
-	"Gen_alp1_m":		{"name":"Gen_alp1_m",		"title":"Mass of 2nd MC ALP",			"bin":50,	"xmin":0,	"xmax":100},
-	"Gen_alp1_pt":		{"name":"Gen_alp1_pt",		"title":"Pt of 2nd MC ALP",				"bin":50,	"xmin":0,	"xmax":100},
-	"GenAlp0_vertex_x":	{"name":"GenAlp0_vertex_x",	"title":"Vertex in x of 1st MC ALP",	"bin":50,	"xmin":0,	"xmax":100},
-	"GenAlp0_vertex_y":	{"name":"GenAlp0_vertex_y",	"title":"Vertex in y of 1st MC ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp0_vertex_z":	{"name":"GenAlp0_vertex_z",	"title":"Vertex in z of 1st MC ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp1_vertex_x":	{"name":"GenAlp1_vertex_x",	"title":"Vertex in x of 2nd MC ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp1_vertex_y":	{"name":"GenAlp1_vertex_y",	"title":"Vertex in y of 2nd MC ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp1_vertex_z":	{"name":"GenAlp1_vertex_z",	"title":"Vertex in z of 2nd MC ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp0_Lxyz":		{"name":"GenAlp0_Lxyz",		"title":"MC Displacement of 1st ALP",	"bin":50,	"xmin":0,	"xmax":10},
-	"GenAlp1_Lxyz":		{"name":"GenAlp1_Lxyz",		"title":"MC Displacement of 2nd ALP",	"bin":50,	"xmin":0,	"xmax":10},
+	"Gen_alp0_m":		{"name":"Gen_alp0_m",		"title":"Mass of 1st MC ALP",			    "bin":50,	"xmin":0,	"xmax":100},
+	"Gen_alp0_pt":		{"name":"Gen_alp0_pt",		"title":"Pt of 1st MC ALP",				    "bin":50,	"xmin":0,	"xmax":100},
+	"Gen_alp1_m":		{"name":"Gen_alp1_m",		"title":"Mass of 2nd MC ALP",			    "bin":50,	"xmin":0,	"xmax":100},
+	"Gen_alp1_pt":		{"name":"Gen_alp1_pt",		"title":"Pt of 2nd MC ALP",				    "bin":50,	"xmin":0,	"xmax":100},
+	"GenAlp0_vertex_x":	{"name":"GenAlp0_vertex_x",	"title":"Vertex in x of 1st MC ALP",	    "bin":50,	"xmin":0,	"xmax":100},
+	"GenAlp0_vertex_y":	{"name":"GenAlp0_vertex_y",	"title":"Vertex in y of 1st MC ALP",	    "bin":50,	"xmin":0,	"xmax":10},
+	"GenAlp0_vertex_z":	{"name":"GenAlp0_vertex_z",	"title":"Vertex in z of 1st MC ALP",	    "bin":50,	"xmin":0,	"xmax":10},
+	"GenAlp1_vertex_x":	{"name":"GenAlp1_vertex_x",	"title":"Vertex in x of 2nd MC ALP",	    "bin":50,	"xmin":0,	"xmax":10},
+	"GenAlp1_vertex_y":	{"name":"GenAlp1_vertex_y",	"title":"Vertex in y of 2nd MC ALP",	    "bin":50,	"xmin":0,	"xmax":10},
+	"GenAlp1_vertex_z":	{"name":"GenAlp1_vertex_z",	"title":"Vertex in z of 2nd MC ALP",	    "bin":50,	"xmin":0,	"xmax":10},
+    "GenAlp0_Lxyz":     {"name": "GenAlp0_Lxyz",    "title": "MC displacement of 1st ALP [mm]", "bin": 200, "xmin": 0,  "xmax": 20000},
+    "GenAlp1_Lxyz":     {"name": "GenAlp1_Lxyz",    "title": "MC displacement of 2nd ALP [mm]", "bin": 200, "xmin": 0,  "xmax": 20000},
 	
 	# RECO k+
 	"n_RecoKplus":	  	{"name":"n_RecoKplus",	   		"title":"Number of Reco K^{#pm}",           "bin":10,	"xmin":-0.5,	"xmax":9.5}, #each bin is centered on integer
@@ -583,9 +583,11 @@ histoList = {
 	"RecoLeptonIP_py":	{"name":"RecoLeptonIP_py",	"title":"Py IP of Reco Lepton",		"bin":50,	"xmin":0,	"xmax":100},
 	"RecoLeptonIP_pz":	{"name":"RecoLeptonIP_pz",	"title":"Pz IP of Reco Lepton",		"bin":50,	"xmin":0,	"xmax":100},
  
-	"RecoKplusIP_px":	{"name":"RecoKplusIP_px",	"title":"Px IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
-	"RecoKplusIP_py":	{"name":"RecoKplusIP_py",	"title":"Py IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
-	"RecoKplusIP_pz":	{"name":"RecoKplusIP_pz",	"title":"Pz IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
+	"RecoKplusIP_px":	    {"name":"RecoKplusIP_px",	        "title":"Px IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
+	"RecoKplusIP_py":	    {"name":"RecoKplusIP_py",	        "title":"Py IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
+	"RecoKplusIP_pz":       {"name":"RecoKplusIP_pz",           "title":"Pz IP of Reco K^{#pm}",	"bin":50,	"xmin":0,	"xmax":100},
+    "RecoKplusTrack_absD0": {"name": "RecoKplusTrack_absD0",    "title": "Reco kaon |d_{0}| [mm]",  "bin": 100, "xmin": 0,  "xmax": 20},
+    "RecoKplusTrack_absZ0": {"name": "RecoKplusTrack_absZ0",    "title": "Reco kaon |z_{0}| [mm]",  "bin": 100, "xmin": 0,  "xmax": 20},
  
 	"RecoAlp0Vertex_x":	{"name":"RecoAlp0Vertex_x",	"title":"Vertex in x of 1st Reco ALP",	"bin":50,	"xmin":0,	"xmax":10},
 	"RecoAlp0Vertex_y":	{"name":"RecoAlp0Vertex_y",	"title":"Vertex in y of 1st Reco ALP",	"bin":50,	"xmin":0,	"xmax":10},

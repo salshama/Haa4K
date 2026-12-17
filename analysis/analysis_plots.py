@@ -9,12 +9,12 @@ intLumi			= 10.8e6 #pb^-1
 # scaleSig		= 0.
 # scaleBack		= 0.
 ana_tex = r"e^{+}e^{-} #rightarrow ZH, Z #rightarrow l^{+}l^{-} (l=e,#mu), H #rightarrow aa"
-outdir = ("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/all_samples_mgp8sig_norwt_082026/ee_mumu/")
+outdir = ("/ceph/salshamaily/haa4K_FCCee/analysis/plots_output/all_samples_mgp8sig_norwt_122026/ee_mumu/")
 
 delphesVersion	= '3.4.2'
 energy			= 240
 collider 		= 'FCC-ee'
-inputDir 		= '/ceph/salshamaily/haa4K_FCCee/analysis/final_output/all_samples_mgp8sig_norwt_082026/'
+inputDir 		= '/ceph/salshamaily/haa4K_FCCee/analysis/final_output/all_samples_mgp8sig_norwt_122026/'
 outputdir		= outdir
 formats			= ['pdf']
 yaxis			= ['log']
@@ -279,6 +279,8 @@ variables = [
 				"RecoKplusIP_px",
 				"RecoKplusIP_py",
 				"RecoKplusIP_pz",
+				"RecoKplusTrack_absD0",
+				"RecoKplusTrack_absZ0",
 				"RecoAlp0Vertex_x",
 				"RecoAlp0Vertex_y",
 				"RecoAlp0Vertex_z",

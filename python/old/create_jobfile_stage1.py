@@ -257,10 +257,10 @@ def save_failed_paths(output_dir: str, save_file: str):
 
 inputDir		= '/ceph/sgiappic/HiggsCP/winter23/'
 output			= '/ceph/salshamaily/haa4K_FCCee/HTCondor/' ##output directory of submission files, needs to be different to have unique submission files
-outputDir		= '/ceph/salshamaily/haa4K_FCCee/samples/' ##output directory of stage1 samples
+outputDir		= '/ceph/salshamaily/haa4K_FCCee/bkg_samples/' ##output directory of stage1 samples
 localDir		= '/ceph/salshamaily/haa4K_FCCee/analysis/'
 sourceDir		= '/ceph/sgiappic/FCCAnalyses/'
-Filename		= 'analysis_stage1.py'
+Filename		= 'analysis_stage2.py'
 
 nCPUS = 1
 Memory = 10000
