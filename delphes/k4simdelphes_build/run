@@ -1,0 +1,4 @@
+#!/bin/sh
+# Auto-generated script to set the environment before the execution of a command
+. /ceph/salshamaily/haa4K_FCCee/k4simdelphes_build/k4simdelphesenv.sh
+exec "$@"
