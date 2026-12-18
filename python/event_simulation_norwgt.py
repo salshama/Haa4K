@@ -16,7 +16,7 @@ MAX_TMUX_JOBS = 8            # tmux only: max sessions on this node
 
 # condor settings
 CONDOR_WALLTIME_S = 86400    # 24 h
-CONDOR_MEMORY_MB  = 4000     # check condor.log of a test job and adjust
+CONDOR_MEMORY_MB  = 16384     # check condor.log of a test job and adjust
 ACCOUNTING_GROUP  = "cms.higgs"
 
 base_dir        = "/ceph/salshamaily/haa4K_FCCee/"
@@ -82,6 +82,7 @@ def write_pythia_card(ma: float, ctau_mm: float, gen_dir: str, lhe_path: str) ->
     content += '\n'
     content += '! decay of ALP\n'
     content += f'9000005:all = ALP void 0 0 0 {ma} 0 0 0 {ctau_mm:.6g}\n'
+    content += '9000005:tauCalc = off\n'
     content += '9000005:oneChannel = 1 1.000 0 321 -321\n'
     content += '9000005:mayDecay = on\n'
     content += '9000005:isResonance = off\n'
@@ -91,6 +92,8 @@ def write_pythia_card(ma: float, ctau_mm: float, gen_dir: str, lhe_path: str) ->
     content += '! decay of KAON\n'
     content += '321:mayDecay = off\n'
     content += '\n'
+    content += 'ParticleDecays:limitTau0 = on\n'
+    content += 'ParticleDecays:tau0Max = 10000\n'
     content += 'LesHouches:setLifetime = 2'
 
     m    = f"{ma}".replace(".", "p")
@@ -108,11 +111,9 @@ def write_job_script(path: str, pythia_card: str, lhe_path: str, out_dir: str) -
     s += f'    echo "[ERROR] LHE file not found: {lhe_path}" >&2\n'
     s += '    exit 1\n'
     s += 'fi\n'
-    s += f'rm -f {out_dir}DONE {out_dir}events.root\n'
-    s += (f'DelphesPythia8_EDM4HEP {delphes_tcl} {edm4hep_cfg} "{pythia_card}" '
-          f'{out_dir}events.root > {out_dir}run.log 2>&1\n')
+    s += f'rm -f {out_dir}events.root\n'
+    s += (f'DelphesPythia8_EDM4HEP {delphes_tcl} {edm4hep_cfg} "{pythia_card}" 'f'{out_dir}events.root > {out_dir}run.log 2>&1\n')
     s += 'rc=$?\n'
-    s += f'if [ $rc -eq 0 ]; then touch {out_dir}DONE; fi\n'
     s += 'echo "=== Done (exit code $rc) ==="\n'
     s += 'exit $rc\n'
     with open(path, "w") as fh:
@@ -180,10 +181,6 @@ def main() -> None:
         out_dir     = delphes_dir + tag + "/"
         job_dir     = condor_dir + tag + "/"
 
-        if os.path.isfile(out_dir + "DONE"):
-            print(f"[{tag}] already done, skipping")
-            nskipped += 1
-            continue
         if METHOD == "tmux" and tmux_session_exists(tag):
             print(f"[{tag}] tmux session already running, skipping")
             nskipped += 1
